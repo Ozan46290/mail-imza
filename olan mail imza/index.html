@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mail İmza Oluşturucu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 40px; color: #333; }
+        .container { max-width: 950px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h2 { margin-top: 0; font-size: 22px; color: #1a1a1a; margin-bottom: 25px; }
+        
+        /* Form Yapısı */
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #666; }
+        input { padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; transition: border 0.3s; }
+        input:focus { border-color: #007bff; outline: none; }
+
+        /* Butonlar */
+        .buttons { margin-bottom: 40px; display: flex; gap: 10px; }
+        button { padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-create { background-color: #0062cc; color: white; }
+        .btn-copy { background-color: #e9ecef; color: #495057; }
+        button:hover { opacity: 0.9; }
+
+        /* Önizleme Alanı */
+        .preview-header { font-weight: bold; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        #signature-result { padding: 25px; border: 1px solid #efefef; border-radius: 8px; background: #fff; }
+
+        /* İmza Render Stilleri */
+        .sig-container { font-family: Arial, sans-serif; color: #000; line-height: 1.5; }
+        .sig-name { font-size: 19px; font-weight: bold; color: #000; margin-bottom: 2px; }
+        .sig-title-tr { font-size: 14px; color: #333; margin: 0; }
+        .sig-title-en { font-size: 14px; color: #777; margin: 0 0 15px 0; }
+        .sig-contact { font-size: 13px; margin-bottom: 15px; }
+        .sig-address { font-size: 12px; color: #444; margin-top: 15px; }
+        .sig-address strong { color: #000; }
+        
+        /* Logo Alanı */
+        .footer-table { margin-top: 20px; border-top: 1px solid #e0e0e0; padding-top: 15px; width: 100%; max-width: 500px; }
+        .footer-table img { height: 35px; vertical-align: middle; margin-right: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Mail İmza Oluşturucu</h2>
+    
+    <div class="form-grid">
+        <div class="input-group">
+            <label>Ad Soyad</label>
+            <input type="text" id="inName" placeholder="Adınız Soyadınız">
+        </div>
+        <div class="input-group">
+            <label>Ünvan (TR)</label>
+            <input type="text" id="inTitleTR" placeholder="Satış Danışmanı">
+        </div>
+        <div class="input-group">
+            <label>Ünvan (EN)</label>
+            <input type="text" id="inTitleEN" placeholder="Sales Consultant">
+        </div>
+        <div class="input-group">
+            <label>Cep Telefonu</label>
+            <input type="text" id="inPhone" placeholder="5XX XXX XX XX">
+        </div>
+        <div class="input-group">
+            <label>Dahili No</label>
+            <input type="text" id="inExt" placeholder="123">
+        </div>
+        <div class="input-group">
+            <label>E-posta</label>
+            <input type="email" id="inEmail" placeholder="ad.soyad@novamer.com.tr">
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button class="btn-create" onclick="updateSignature()">İmza Oluştur</button>
+        <button class="btn-copy" onclick="copySignature()">Kopyala</button>
+    </div>
+
+    <div class="preview-header">Önizleme</div>
+    <div id="signature-result">
+        <div class="sig-container" id="sig-content">
+            <div style="font-size: 24px; font-weight: bold; color: #000000; margin-bottom: 4px; line-height: 1.2; font-family: 'Montserrat', Montserrat, sans-serif;">ADINIZ SOYADINIZ</div>
+            <p class="sig-title-tr" id="outTitleTR">Satış Danışmanı</p>
+            <p class="sig-title-en" id="outTitleEN">Sales Consultant</p>
+            
+            <div class="sig-contact">
+                <strong>C:</strong> <span id="outPhone">5XX XXX XX XX</span><br>
+                <strong>T:</strong> 0 232 241 15 55 - <span id="outExt">123</span><br>
+                <strong>F:</strong> 0 232 241 40 50<br>
+                <a href="#" id="outEmail" style="color: #0056b3; text-decoration: underline;">ad.soyad@novamer.com.tr</a>
+            </div>
+                <div class="row">
+                    <div class="col-md-4" >
+                        <p style="margin: 8px 0;"><strong>Satış ve Servis:</strong><br>
+                        Meriç Mahallesi Fatih Caddesi <br> No: 107 Bornova / İzmir</p>
+                    </div>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="vertical-align: top; width: 50%;">
+                                    <p style="margin: 8px 0; font-family: Arial, sans-serif; font-size: 16px;">
+                                        <strong>Hasar Servisi ve Spoticar:</strong><br>
+                                        Karacaoğlan Mahallesi Kemalpaşa Caddesi<br>
+                                        No: 297 Bornova / İzmir
+                                    </p>
+                                </td>
+                                <td style="vertical-align: bottom; text-align: right; width: auto; padding-left: 20px;">
+						<!-- Marka logoları: Sağ alt köşe -->
+						<div style="text-align: right;">
+							<table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse; display: inline-table; margin-left: auto;">
+								<tbody><tr>
+									<td style="padding-right: 12px; vertical-align: middle;">
+										<img src="images/siyahlogo.png" alt="Novamer" height="28" style="height: 28px !important; max-height: 28px !important; width: auto !important; display: block; border: 0; mso-height-percent: 0;">
+									</td>
+									<td style="width: 0.3px; background-color: #cccccc; padding: 0 2px; vertical-align: middle; height: 28px;">
+									</td>
+									<td style="padding-right: 10px; padding-left: 15px; vertical-align: middle;">
+								<img src="images/citroen.jpg" width="35" height="35" alt="Citroën" style="width: 35px !important; height: 35px !important; max-width: 35px !important; max-height: 35px !important; display: block; border: 0; mso-width-percent: 0; mso-height-percent: 0;"></a>
+						</td><td style="padding-right: 10px;  vertical-align: middle;">
+								<img src="images/peogeot.jpg" width="35" height="35" alt="Peugeot" style="width: 35px !important; height: 35px !important; max-width: 35px !important; max-height: 35px !important; display: block; border: 0; mso-width-percent: 0; mso-height-percent: 0;"></a>
+						</td><td style="padding-right: 10px;  vertical-align: middle;">
+								<img src="images/opel.jpg" width="35" height="35" alt="Opel" style="width: 35px !important; height: 35px !important; max-width: 35px !important; max-height: 35px !important; display: block; border: 0; mso-width-percent: 0; mso-height-percent: 0;"></a>
+						</td>
+                        </td><td style="padding-right: 10px;  vertical-align: middle;">
+								<img src="images\spoticar.png" width="35" height="35" alt="Opel" style="width: 35px !important; height: 35px !important; max-width: 35px !important; max-height: 35px !important; display: block; border: 0; mso-width-percent: 0; mso-height-percent: 0;"></a>
+						</td>
+
+                    
+								</tr>
+							</tbody></table>
+						</div>
+					</td>
+                            </tr>
+                        </table>
+
+
+
+
+
+
+
+
+                        
+                    
+                </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateSignature() {
+        document.getElementById('outName').innerText = document.getElementById('inName').value || "Adınız Soyadınız";
+        document.getElementById('outTitleTR').innerText = document.getElementById('inTitleTR').value || "Satış Danışmanı";
+        document.getElementById('outTitleEN').innerText = document.getElementById('inTitleEN').value || "Sales Consultant";
+        document.getElementById('outPhone').innerText = document.getElementById('inPhone').value || "5XX XXX XX XX";
+        document.getElementById('outExt').innerText = document.getElementById('inExt').value || "123";
+        
+        const email = document.getElementById('inEmail').value || "ad.soyad@novamer.com.tr";
+        document.getElementById('outEmail').innerText = email;
+        document.getElementById('outEmail').href = "mailto:" + email;
+    }
+
+    function copySignature() {
+        const el = document.getElementById("sig-content");
+        const range = document.createRange();
+        range.selectNode(el);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        
+        try {
+            document.execCommand("copy");
+            alert("İmza panoya kopyalandı!");
+        } catch (err) {
+            alert("Hata oluştu, lütfen fare ile seçip kopyalayın.");
+        }
+        window.getSelection().removeAllRanges();
+    }
+</script>
+
+</body>
+</html>
